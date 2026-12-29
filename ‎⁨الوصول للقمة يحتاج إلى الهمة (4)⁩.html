@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الوصول للقمة يحتاج إلى الهمة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fef9c3 100%);
+            min-height: 100vh;
+            margin: 0;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1.5px solid #e2e8f0;
+            box-shadow: 0 12px 32px -8px rgba(14, 116, 144, 0.12);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.45);
+        }
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+        .option-btn {
+            transition: all 0.18s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: #0284c7;
+            background-color: #f0f9ff;
+            transform: translateY(-1px);
+        }
+        .option-btn.correct {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+        }
+        .option-btn.wrong {
+            background-color: #fee2e2 !important;
+            border-color: #dc2626 !important;
+            color: #7f1d1d !important;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-enter {
+            animation: fadeSlideUp 0.35s ease forwards;
+        }
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatY 2.4s ease-in-out infinite;
+        }
+        @keyframes fallDown {
+            0% { transform: translateY(-40px); opacity: 1; }
+            100% { transform: translateY(270px); opacity: 0.9; }
+        }
+        .falling-item {
+            position: absolute;
+            cursor: pointer;
+            user-select: none;
+            animation: fallDown 3.2s linear forwards;
+            transition: transform 0.1s ease;
+        }
+        .falling-item:active {
+            transform: scale(1.3);
+        }
+        @keyframes swimAcross {
+            0% { transform: translateX(340px); }
+            100% { transform: translateX(-80px); }
+        }
+        .swimming-fish {
+            position: absolute;
+            cursor: pointer;
+            user-select: none;
+            animation: swimAcross 4.2s linear forwards;
+            transition: transform 0.1s ease;
+        }
+        .swimming-fish:active {
+            transform: scale(1.3);
+        }
+        .memory-card {
+            perspective: 600px;
+            cursor: pointer;
+        }
+        .memory-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.4s;
+            transform-style: preserve-3d;
+        }
+        .memory-card.flipped .memory-inner,
+        .memory-card.matched .memory-inner {
+            transform: rotateY(180deg);
+        }
+        .memory-front, .memory-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+        .memory-front {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: white;
+            font-size: 1.75rem;
+            border: 2px solid #bae6fd;
+        }
+        .memory-back {
+            background: #ffffff;
+            color: #0f172a;
+            transform: rotateY(180deg);
+            border: 2px solid #0284c7;
+        }
+        .memory-card.matched .memory-back {
+            background: #dcfce7;
+            border-color: #16a34a;
+        }
+        /* حركات إضافية مبهجة للمحطات الترويحية */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.35; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.25); }
+        }
+        .twinkle-dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 9999px;
+            background: #fef08a;
+            box-shadow: 0 0 8px #fde047;
+            animation: twinkle 2s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes popFloat {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -44px) scale(1.3); }
+        }
+        .float-score {
+            position: absolute;
+            font-weight: 900;
+            font-size: 1.15rem;
+            color: #fef08a;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+            animation: popFloat 0.75s ease-out forwards;
+            z-index: 30;
+        }
+        @keyframes chestShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-5deg) scale(1.04); }
+            75% { transform: rotate(5deg) scale(1.04); }
+        }
+        .chest-btn {
+            animation: chestShake 1.4s ease-in-out infinite;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .chest-btn:hover {
+            animation: none;
+            transform: scale(1.1);
+        }
+        @keyframes bubbleUp {
+            0% { transform: translateY(0) scale(0.7); opacity: 0.7; }
+            100% { transform: translateY(-280px) scale(1.25); opacity: 0; }
+        }
+        .water-bubble {
+            position: absolute;
+            bottom: -16px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            animation: bubbleUp 3.2s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes cloudDrift {
+            0%, 100% { transform: translateX(-50%) translateX(-90px); }
+            50% { transform: translateX(-50%) translateX(90px); }
+        }
+        .moving-cloud {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            animation: cloudDrift 4.5s ease-in-out infinite;
+            pointer-events: none;
+            user-select: none;
+            filter: drop-shadow(0 6px 10px rgba(14, 116, 144, 0.25));
+            z-index: 10;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(290px) rotate(540deg); opacity: 0.1; }
+        }
+        .confetti-piece {
+            position: absolute;
+            top: 0;
+            width: 10px;
+            height: 14px;
+            border-radius: 3px;
+            pointer-events: none;
+            animation: confettiFall 2s ease-out forwards;
+            z-index: 25;
+        }
+        @keyframes swimLeft {
+            0% { transform: translateX(-60px) scaleX(-1); }
+            100% { transform: translateX(620px) scaleX(-1); }
+        }
+        .swimming-fish-rev {
+            position: absolute;
+            cursor: pointer;
+            user-select: none;
+            animation: swimLeft 4.4s linear forwards;
+            transition: transform 0.1s ease;
+        }
+        .cert-border {
+            border: 8px double #b45309;
+            background: linear-gradient(180deg, #fffdf5 0%, #ffffff 50%, #fffbeb 100%);
+            position: relative;
+        }
+        @media print {
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #screen-finish {
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .cert-border {
+                box-shadow: none !important;
+                border-width: 8px !important;
+                margin: 0 auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- الشريط العلوي -->
+    <header class="no-print w-full max-w-4xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl">⛰️</span>
+            <div>
+                <h1 class="text-base sm:text-lg font-extrabold text-sky-900 leading-tight">الوصول للقمة يحتاج إلى الهمة</h1>
+                <p class="text-xs font-medium text-sky-700">إعداد المعلمة: فاطمة شنيمر</p>
+            </div>
+        </div>
+        <button id="mute-btn" onclick="toggleMute()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold shadow-sm hover:bg-slate-50 flex items-center gap-1.5" title="كتم/تشغيل الصوت">
+            <span id="mute-icon">🔊</span>
+            <span class="hidden sm:inline" id="mute-text">الصوت</span>
+        </button>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-3 flex flex-col justify-center">
+
+        <!-- ١. شاشة البداية -->
+        <section id="screen-start" class="glass-card rounded-3xl p-6 sm:p-8 animate-enter">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-100 border-4 border-amber-300 text-4xl mb-3 animate-float shadow-md">
+                    🏆
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-black text-sky-900 mb-2">الوصول للقمة يحتاج إلى الهمة</h2>
+                <p class="text-sm sm:text-base font-bold text-sky-700 mb-1">مراجعة رياضيات ١٤٤٨ - الصف الثالث الابتدائي</p>
+                <p class="inline-block px-4 py-1 mt-1 rounded-full bg-sky-50 border border-sky-200 text-sky-900 font-bold text-sm">
+                    إعداد المعلمة: فاطمة شنيمر
+                </p>
+            </div>
+
+            <div class="max-w-md mx-auto space-y-4">
+                <div>
+                    <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">اسم البطل / البطلة:</label>
+                    <input id="student-name" type="text" placeholder="اكتب اسمك هنا..." class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-base font-bold text-slate-800 bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">الصف الدراسي:</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectClass('٣/٢', this)" class="class-btn py-2.5 rounded-xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-extrabold text-base">٣/٢</button>
+                        <button type="button" onclick="selectClass('٣/٣', this)" class="class-btn py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-base">٣/٣</button>
+                        <button type="button" onclick="selectClass('٣/٤', this)" class="class-btn py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-base">٣/٤</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">اختر اللقب:</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="gender-male" onclick="selectGender('male')" class="py-3 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-extrabold text-base flex items-center justify-center gap-2">
+                            <span class="text-2xl">👦</span> بطل
+                        </button>
+                        <button type="button" id="gender-female" onclick="selectGender('female')" class="py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-base flex items-center justify-center gap-2">
+                            <span class="text-2xl">👧</span> بطلة
+                        </button>
+                    </div>
+                </div>
+
+                <div id="start-error" class="hidden text-center text-sm font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl py-2 px-3">
+                    الرجاء كتابة الاسم أولاً للبدء!
+                </div>
+
+                <button type="button" onclick="startGame()" class="btn-primary w-full py-4 rounded-2xl text-white font-black text-lg shadow-lg flex items-center justify-center gap-2 mt-2">
+                    <span>ابدأ رحلة التسلق</span>
+                    <span>🚀</span>
+                </button>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-200 grid grid-cols-3 gap-2 text-center text-xs sm:text-sm font-bold text-slate-600">
+                <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">📝 ٦٠ سؤالاً متنوعاً</div>
+                <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">🎮 ٥ محطات ترويحية</div>
+                <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">🎓 شهادة تفوق فورية</div>
+            </div>
+        </section>
+
+        <!-- ٢. شاشة الأسئلة -->
+        <section id="screen-game" class="hidden space-y-4">
+            <!-- شريط التقدم والمحطات -->
+            <div class="glass-card rounded-2xl p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-extrabold mb-3">
+                    <div class="flex items-center gap-2 text-sky-900">
+                        <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800">المحطة <span id="station-num">١</span> من ٦</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">السؤال <span id="q-counter">١</span> / ٦٠</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">النقاط: <span id="score-display">٠</span></span>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">الإضافي: <span id="bonus-display">٠</span> ⭐</span>
+                    </div>
+                </div>
+
+                <!-- مسار الجبل -->
+                <div class="relative h-4 bg-slate-200 rounded-full overflow-hidden mb-1">
+                    <div id="mountain-progress-bar" class="h-full bg-gradient-to-l from-amber-400 via-sky-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                </div>
+                <div class="flex justify-between text-xs font-bold text-slate-500 px-1">
+                    <span>🏕️ البداية</span>
+                    <span>١٠</span>
+                    <span>٢٠</span>
+                    <span>٣٠</span>
+                    <span>٤٠</span>
+                    <span>٥٠</span>
+                    <span>🏁 القمة</span>
+                </div>
+            </div>
+
+            <!-- بطاقة السؤال -->
+            <div id="question-card" class="glass-card rounded-3xl p-5 sm:p-7 animate-enter">
+                <div class="flex items-center justify-between mb-3">
+                    <span id="q-badge" class="inline-block px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-extrabold">اختيار من متعدد</span>
+                    <span id="player-greeting" class="text-xs font-bold text-slate-500"></span>
+                </div>
+
+                <h3 id="question-text" class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-relaxed mb-5"></h3>
+
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                <!-- صندوق التغذية الراجعة -->
+                <div id="feedback-box" class="hidden mt-5 rounded-2xl p-4 border-2">
+                    <div class="flex items-start gap-3">
+                        <span id="feedback-icon" class="text-3xl leading-none"></span>
+                        <div class="flex-1">
+                            <p id="feedback-title" class="font-black text-base sm:text-lg mb-1"></p>
+                            <p id="feedback-desc" class="text-sm font-bold leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="next-btn-wrap" class="hidden mt-5 flex justify-end">
+                    <button type="button" onclick="nextQuestion()" class="btn-primary px-6 py-3 rounded-2xl text-white font-extrabold text-base shadow-md flex items-center gap-2">
+                        <span>السؤال التالي</span>
+                        <span>⬅️</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ٣. شاشة الاستراحة الترويحية -->
+        <section id="screen-break" class="hidden glass-card rounded-3xl p-6 sm:p-8 text-center animate-enter">
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-sm mb-2">
+                <span>🎉 محطة استراحة ومكافأة</span>
+            </div>
+            <h2 id="break-title" class="text-2xl sm:text-3xl font-black text-sky-900 mb-2"></h2>
+            <p id="break-desc" class="text-sm sm:text-base font-bold text-slate-600 mb-4"></p>
+
+            <div class="flex items-center justify-center gap-4 mb-4">
+                <div class="px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 font-extrabold text-sky-900">
+                    الوقت: <span id="break-timer">١٢</span> ثانية
+                </div>
+                <div class="px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 font-extrabold text-amber-900">
+                    المكافأة: <span id="break-points">٠</span> ⭐
+                </div>
+            </div>
+
+            <!-- منطقة اللعب الترويحي -->
+            <div id="break-stage" class="relative w-full h-64 sm:h-72 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50 overflow-hidden mx-auto max-w-xl mb-5 flex items-center justify-center">
+                <button type="button" id="break-start-btn" onclick="startCurrentBreakGame()" class="btn-primary px-7 py-3.5 rounded-2xl text-white font-black text-lg shadow-lg">
+                    ابدأ اللعب الآن!
+                </button>
+            </div>
+
+            <div id="break-result" class="hidden mb-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-extrabold text-base"></div>
+
+            <button type="button" id="break-continue-btn" onclick="continueFromBreak()" class="hidden btn-primary px-8 py-3.5 rounded-2xl text-white font-black text-lg shadow-lg mx-auto items-center gap-2">
+                <span>متابعة التسلق</span>
+                <span>⛰️</span>
+            </button>
+        </section>
+
+        <!-- ٤. شاشة الشهادة النهائية -->
+        <section id="screen-finish" class="hidden animate-enter py-2">
+            <div class="cert-border rounded-3xl p-6 sm:p-10 shadow-2xl max-w-3xl mx-auto text-center">
+                <div class="text-5xl mb-2">🏆</div>
+                <h2 class="text-2xl sm:text-4xl font-black text-amber-800 mb-1">شهادة تفوق وتميز</h2>
+                <p class="text-sm sm:text-base font-bold text-slate-600 mb-6">رحلة «الوصول للقمة يحتاج إلى الهمة» - رياضيات الصف الثالث الابتدائي ١٤٤٨</p>
+
+                <p id="cert-intro" class="text-lg sm:text-xl font-bold text-slate-800 mb-2"></p>
+                <div id="cert-student-name" class="text-3xl sm:text-4xl font-black text-sky-900 border-b-4 border-amber-400 inline-block px-6 pb-2 mb-4"></div>
+
+                <p class="text-base sm:text-lg font-bold text-slate-700 mb-6">
+                    الصف الدراسي: <span id="cert-class" class="text-sky-800 font-black"></span>
+                </p>
+
+                <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-6">
+                    <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-3">
+                        <div class="text-xs font-bold text-emerald-700">درجة الأسئلة</div>
+                        <div class="text-xl sm:text-2xl font-black text-emerald-900"><span id="cert-score">٠</span> / ٦٠</div>
+                    </div>
+                    <div class="rounded-2xl bg-amber-50 border-2 border-amber-200 p-3">
+                        <div class="text-xs font-bold text-amber-700">نقاط الترويح</div>
+                        <div class="text-xl sm:text-2xl font-black text-amber-900"><span id="cert-bonus">٠</span> ⭐</div>
+                    </div>
+                    <div class="rounded-2xl bg-sky-50 border-2 border-sky-200 p-3">
+                        <div class="text-xs font-bold text-sky-700">النسبة المئوية</div>
+                        <div class="text-xl sm:text-2xl font-black text-sky-900"><span id="cert-percent">٠</span>٪</div>
+                    </div>
+                </div>
+
+                <p id="cert-message" class="text-base sm:text-lg font-bold text-slate-800 mb-8 max-w-xl mx-auto leading-relaxed"></p>
+
+                <div class="flex items-center justify-between pt-6 border-t-2 border-amber-200 text-sm sm:text-base font-extrabold text-slate-700">
+                    <div class="text-right">
+                        <div class="text-xs text-slate-500 font-bold">التاريخ</div>
+                        <div id="cert-date"></div>
+                    </div>
+                    <div class="text-center">
+                        <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-amber-100 border-2 border-amber-400 text-2xl">🎖️</span>
+                    </div>
+                    <div class="text-left">
+                        <div class="text-xs text-slate-500 font-bold">إعداد المعلمة</div>
+                        <div class="text-sky-900 font-black">فاطمة شنيمر</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار الشهادة -->
+            <div class="no-print flex flex-wrap items-center justify-center gap-3 mt-6">
+                <button type="button" onclick="window.print()" class="btn-primary px-6 py-3 rounded-2xl text-white font-extrabold text-base shadow-md flex items-center gap-2">
+                    <span>طباعة الشهادة</span>
+                    <span>🖨️</span>
+                </button>
+                <button type="button" onclick="restartGame()" class="px-6 py-3 rounded-2xl bg-white border-2 border-sky-600 text-sky-900 font-extrabold text-base shadow-md hover:bg-sky-50 flex items-center gap-2">
+                    <span>إعادة التحدي</span>
+                    <span>🔄</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="no-print text-center py-3 text-xs font-bold text-slate-500">
+        إعداد المعلمة: فاطمة شنيمر
+    </footer>
+
+    <script>
+        // ============================================================
+        // ١. تحويل الأرقام إلى الأرقام الهندية/الشرقية (٠-٩)
+        // ============================================================
+        function toArabicDigits(input) {
+            const map = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return String(input).replace(/[0-9]/g, function (d) {
+                return map[Number(d)];
+            });
+        }
+
+        // ============================================================
+        // ٢. نظام الصوت (Web Audio API)
+        // ============================================================
+        let isMuted = false;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) {
+                    audioCtx = new Ctx();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, duration, type, startTimeOffset) {
+            if (isMuted) return;
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type || 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + (startTimeOffset || 0));
+                gain.gain.setValueAtTime(0.12, ctx.currentTime + (startTimeOffset || 0));
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (startTimeOffset || 0) + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + (startTimeOffset || 0));
+                osc.stop(ctx.currentTime + (startTimeOffset || 0) + duration);
+            } catch (e) {
+                // تجاهل أي خطأ صوتي على بعض المتصفحات
+            }
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 0.14, 'triangle', 0);
+            playTone(659.25, 0.14, 'triangle', 0.1);
+            playTone(783.99, 0.25, 'triangle', 0.2);
+        }
+
+        function playWrongSound() {
+            playTone(260, 0.18, 'sawtooth', 0);
+            playTone(200, 0.28, 'sawtooth', 0.14);
+        }
+
+        function playPopSound() {
+            playTone(880, 0.08, 'sine', 0);
+        }
+
+        function playVictoryFanfare() {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach(function (n, idx) {
+                playTone(n, 0.28, 'triangle', idx * 0.12);
+            });
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('mute-icon').textContent = isMuted ? '🔇' : '🔊';
+            document.getElementById('mute-text').textContent = isMuted ? 'صامت' : 'الصوت';
+        }
+
+        // ============================================================
+        // ٣. بنك الأسئلة الكامل (٦٠ سؤالاً) - مراجعة رياضيات ثالث ابتدائي ١٤٤٨
+        // ============================================================
+        const QUESTIONS = [
+            // --- القسم الأول: اختيار من متعدد ---
+            {
+                type: 'mcq',
+                q: 'الخطوة الأخيرة من الخطوات الأربع لحل المسألة هي:',
+                options: ['أتحقق', 'أفهم', 'أخطط', 'أحل'],
+                answer: 0,
+                explain: 'الخطوات الأربع بالترتيب: أفهم، أخطط، أحل، ثم أتحقق.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما أكبر عدد يمكن كتابته باستعمال الأرقام ١ و ٨ و ٠ و ٣ من دون تكرار أي رقم منها؟',
+                options: ['٨٣١٠', '١٣٨٠', '٣٨١٠', '٨١٣٠'],
+                answer: 0,
+                explain: 'للحصول على أكبر عدد نرتب الأرقام من الأكبر إلى الأصغر من اليسار: ٨٣١٠.'
+            },
+            {
+                type: 'mcq',
+                q: 'قسم مازن كل رغيف من البيتزا إلى ١٠ قطع، فإذا كان إجمالي عدد القطع ٣٠ قطعة، فكم رغيفاً لدى مازن؟',
+                options: ['٣ أرغفة', '٥ أرغفة', '٧ أرغفة', '١٠ أرغفة'],
+                answer: 0,
+                explain: '٣٠ ÷ ١٠ = ٣ أرغفة.'
+            },
+
+            // --- القسم الثاني: صح أو خطأ ---
+            {
+                type: 'tf',
+                q: 'الصيغة التحليلية هي كتابة العدد بالكلمات.',
+                options: ['صح', 'خطأ'],
+                answer: 1,
+                explain: 'خطأ؛ كتابة العدد بالكلمات هي الصيغة اللفظية.'
+            },
+            {
+                type: 'tf',
+                q: 'القيمة المنزلية للرقم ٩ في العدد ٦١٩٠٣ هي ٩٠.',
+                options: ['صح', 'خطأ'],
+                answer: 1,
+                explain: 'خطأ؛ الرقم ٩ في منزلة المئات وقيمته ٩٠٠.'
+            },
+            {
+                type: 'tf',
+                q: 'يُستعمل التقريب لتحويل الأعداد إلى أعداد يسهل التعامل معها.',
+                options: ['صح', 'خطأ'],
+                answer: 0,
+                explain: 'صحيح؛ التقريب يسهل الجمع والطرح والتقدير ذهنياً.'
+            },
+            {
+                type: 'tf',
+                q: 'العدد ٥٨ مقرباً إلى أقرب عشرة هو ٥٠.',
+                options: ['صح', 'خطأ'],
+                answer: 1,
+                explain: 'خطأ؛ لأن الآحاد ٨ أكبر من ٥، فيقرب ٥٨ إلى ٦٠.'
+            },
+            {
+                type: 'tf',
+                q: 'الأعداد المتناغمة هي الأعداد التي يسهل التعامل معها عند جمعها ذهنياً.',
+                options: ['صح', 'خطأ'],
+                answer: 0,
+                explain: 'صحيح؛ مثل ٢٥ و ٧٥.'
+            },
+            {
+                type: 'tf',
+                q: 'ناتج جمع ٤٢٧ + ٢١٧ هو ٦٤٤.',
+                options: ['صح', 'خطأ'],
+                answer: 0,
+                explain: 'صحيح؛ ٤٢٧ + ٢١٧ = ٦٤٤.'
+            },
+            {
+                type: 'tf',
+                q: 'عندما نطرح عدداً من ثلاثة أرقام، نبدأ دائماً بطرح منزلة المئات أولاً.',
+                options: ['صح', 'خطأ'],
+                answer: 1,
+                explain: 'خطأ؛ نبدأ دائماً بطرح منزلة الآحاد أولاً.'
+            },
+            {
+                type: 'tf',
+                q: 'عند طرح ٤٠٠ - ٢٥٦ يكون الناتج ١٤٤.',
+                options: ['صح', 'خطأ'],
+                answer: 0,
+                explain: 'صحيح؛ ١٤٤ + ٢٥٦ = ٤٠٠.'
+            },
+            {
+                type: 'tf',
+                q: 'المعطيات الزائدة هي معلومات موجودة في المسألة ولكن لا نحتاج إليها للوصول للحل.',
+                options: ['صح', 'خطأ'],
+                answer: 0,
+                explain: 'صحيح؛ نحدد المطلوب والمعطيات المهمة فقط.'
+            },
+            {
+                type: 'tf',
+                q: 'ناتج الضرب للعملية (٥ × ٢) × ٣ يساوي ٣٠.',
+                options: ['صح', 'خطأ'],
+                answer: 0,
+                explain: 'صحيح؛ ١٠ × ٣ = ٣٠.'
+            },
+
+            // --- القسم الثالث: اختيار من متعدد ---
+            {
+                type: 'mcq',
+                q: 'ما الصيغة القياسية للعدد المكتوب بالصيغة اللفظية: «ألف ومئتان وأربعة»؟',
+                options: ['١٢٠٤', '١٢٤٠', '١٠٢٤', '١٤٢٠'],
+                answer: 0,
+                explain: 'ألف = ١٠٠٠، ومئتان = ٢٠٠، وأربعة = ٤ ← ١٢٠٤.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما القيمة المنزلية للرقم ٣ في العدد ٣٢١٥٦؟',
+                options: ['٣٠٠٠٠', '٣٠٠٠', '٣٠٠', '٣٠'],
+                answer: 0,
+                explain: 'الرقم ٣ يقع في منزلة عشرات الألوف وقيمته ٣٠٠٠٠.'
+            },
+            {
+                type: 'mcq',
+                q: 'كيف يُكتب العدد ٥٠٠٠٠ + ٧٠٠ + ٢٠ + ٣ بالصيغة القياسية؟',
+                options: ['٥٠٧٢٣', '٥٧٠٢٣', '٣٢٧٠٥', '٥٠٧٣٢'],
+                answer: 0,
+                explain: '٥٠٧٢٣ (منزلة الألوف صفر).'
+            },
+            {
+                type: 'mcq',
+                q: 'عند مقارنة العددين ٨٤٠ و ٨٣٥، ما هي العبارة الصحيحة؟',
+                options: ['٨٤٠ > ٨٣٥', '٨٤٠ < ٨٣٥', '٨٤٠ = ٨٣٥', '٨٣٥ > ٨٤٠'],
+                answer: 0,
+                explain: 'المئات متساوية (٨)، والعشرات ٤ أكبر من ٣، إذن ٨٤٠ أكبر من ٨٣٥.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما الترتيب الصحيح للأعداد: ١٤٦٣ ، ٩١٤ ، ١٣٧٢ من الأصغر إلى الأكبر؟',
+                options: ['٩١٤ ، ١٣٧٢ ، ١٤٦٣', '١٤٦٣ ، ١٣٧٢ ، ٩١٤', '١٣٧٢ ، ٩١٤ ، ١٤٦٣', '٩١٤ ، ١٤٦٣ ، ١٣٧٢'],
+                answer: 0,
+                explain: '٩١٤ مكون من ٣ منازل فهو الأصغر، ثم ١٣٧٢، ثم ١٤٦٣.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما ناتج تقريب العدد ٢٦٧ إلى أقرب مئة؟',
+                options: ['٣٠٠', '٢٠٠', '٢٦٠', '٢٧٠'],
+                answer: 0,
+                explain: 'رقم العشرات ٦ وهو أكبر من ٥، فيقرب ٢٦٧ إلى ٣٠٠.'
+            },
+            {
+                type: 'mcq',
+                q: 'أوجد العدد المفقود في الجملة العددية لتحقيق خاصية التجميع: ٣ + (٢ + ٤) = ٣ + (☐ + ٤)',
+                options: ['٢', '٣', '٤', '٥'],
+                answer: 0,
+                explain: 'العدد المفقود هو ٢ لتتحقق خاصية التجميع.'
+            },
+            {
+                type: 'mcq',
+                q: 'قدم طلاب الصف الثاني ٢٦ قصة، والصف الثالث ٣٥ قصة. ما ناتج الجمع الدقيق؟',
+                options: ['٦١ قصة', '٥٠ قصة', '٦٠ قصة', '٧٠ قصة'],
+                answer: 0,
+                explain: '٢٦ + ٣٥ = ٦١ قصة.'
+            },
+            {
+                type: 'mcq',
+                q: 'عند تقدير ناتج الطرح للعملية ٧٢ - ٤٨ باستعمال التقريب إلى أقرب عشرة، فإن التقدير الصحيح هو:',
+                options: ['٢٠', '٣٠', '٢٤', '٢٥'],
+                answer: 0,
+                explain: '٧٢ تقرب إلى ٧٠، و ٤٨ تقرب إلى ٥٠، إذن ٧٠ - ٥٠ = ٢٠.'
+            },
+            {
+                type: 'mcq',
+                q: 'اشترى أحمد علبة أقلام تلوين فيها ٨٤ قلماً، الزرقاء والخضراء معاً ٥٣ قلماً. خمن أن الحمراء ٣٠ قلماً. هل تخمينه معقول؟',
+                options: [
+                    'نعم، لأن ٨٤ - ٥٣ = ٣١ وهو قريب من ٣٠',
+                    'لا، لأن ٨٤ - ٥٣ = ٣١ وهو بعيد جداً عن ٣٠',
+                    'لا، لأن التخمين يجب أن يكون ٥٠',
+                    'نعم، لأن الأقلام الحمراء دائماً أقل عدداً'
+                ],
+                answer: 0,
+                explain: 'الفرق الدقيق ٣١ وهو قريب جداً من ٣٠، فالتخمين معقول.'
+            },
+            {
+                type: 'mcq',
+                q: 'جمع سعد ٧١١ صدفة، وجمع سعود ٢٥ صدفة زيادة على ما جمع سعد. كم صدفة جمع سعود؟',
+                options: ['٧٣٦ صدفة', '٦٨٦ صدفة', '٧٠٠ صدفة', '٧٢٥ صدفة'],
+                answer: 0,
+                explain: '٧١١ + ٢٥ = ٧٣٦ صدفة.'
+            },
+            {
+                type: 'mcq',
+                q: 'في جملة الضرب ٣ × ٥ = ١٥، ماذا تسمى الأعداد ٣ و ٥؟',
+                options: ['عوامل', 'نواتج', 'بواقي', 'مضافات'],
+                answer: 0,
+                explain: 'الأعداد التي نضربها معاً تسمى عوامل.'
+            },
+            {
+                type: 'mcq',
+                q: 'شربت مها كوبين من الحليب يومياً، فكم كوباً تشرب في أسبوع (٧ أيام)؟',
+                options: ['١٤ كوباً', '٩ أكواب', '١٢ كوباً', '٥ أكواب'],
+                answer: 0,
+                explain: '٢ × ٧ = ١٤ كوباً.'
+            },
+            {
+                type: 'mcq',
+                q: 'ماذا يُسمى ترتيب الأشياء في صفوف متساوية وأعمدة متساوية؟',
+                options: ['الشبكة', 'العامل', 'ناتج الضرب', 'جملة الجمع'],
+                answer: 0,
+                explain: 'الشبكة هي ترتيب الأشياء في صفوف وأعمدة متساوية.'
+            },
+            {
+                type: 'mcq',
+                q: 'إذا كان للعنكبوت ٨ أرجل، فكم رجلاً لعنكبوتين؟',
+                options: ['١٦ رجلاً', '١٠ أرجل', '١٢ رجلاً', '١٨ رجلاً'],
+                answer: 0,
+                explain: '٢ × ٨ = ١٦ رجلاً.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما جملة الجمع المتكرر التي تعبر عن ٣ × ٢؟',
+                options: ['٢ + ٢ + ٢', '٣ + ٣ + ٣', '٢ + ٢', '٣ + ٢'],
+                answer: 0,
+                explain: '٣ × ٢ تعني ٣ مجموعات في كل منها ٢ أي ٢ + ٢ + ٢.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما العدد المناسب في الفراغ لتكون الجملة صحيحة: ☐ × ٤ = ٣٢؟',
+                options: ['٨', '٧', '٩', '٦'],
+                answer: 0,
+                explain: '٨ × ٤ = ٣٢.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما ناتج عملية الضرب: ٥ × ٧؟',
+                options: ['٣٥', '٢٥', '٤٠', '٣٠'],
+                answer: 0,
+                explain: '٥ × ٧ = ٣٥.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما ناتج عملية الضرب: ٦ × ٠؟',
+                options: ['٠', '٦', '١', '٦٠'],
+                answer: 0,
+                explain: 'خاصية الضرب في الصفر: أي عدد × ٠ = ٠.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما الخاصية التي تصف الجملة: ٥ × ١ = ٥؟',
+                options: ['خاصية العنصر المحايد', 'خاصية الضرب في الصفر', 'خاصية الجمع', 'خاصية الإبدال'],
+                answer: 0,
+                explain: 'العدد ١ هو العنصر المحايد في عملية الضرب.'
+            },
+            {
+                type: 'mcq',
+                q: 'إذا كانت الحافلة الصغيرة تتسع لـ ٦ طلاب، فكم طالباً تتسع ٧ حافلات من النوع نفسه؟',
+                options: ['٤٢ طالباً', '٤٩ طالباً', '٣٦ طالباً', '٤٨ طالباً'],
+                answer: 0,
+                explain: '٦ × ٧ = ٤٢ طالباً.'
+            },
+            {
+                type: 'mcq',
+                q: 'تضع فاطمة في حصالتها ٥ ريالات في الشهر الأول، و٦ في الثاني، و٧ في الثالث. إذا استمرت على هذا النمط، فكم ريالاً تضع في الشهر السادس؟',
+                options: ['١٠ ريالات', '٩ ريالات', '١١ ريالاً', '١٢ ريالاً'],
+                answer: 0,
+                explain: 'النمط يزيد بمقدار ١: الرابع ٨، الخامس ٩، السادس ١٠ ريالات.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما العدد الذي يجعل الجملة صحيحة: ٣ × (٢ × ٧) = (٣ × ☐) × ٧؟',
+                options: ['٢', '٣', '٦', '٧'],
+                answer: 0,
+                explain: 'بخاصية التجميع، العدد المفقود هو ٢.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما العدد التقريبي للعدد ٤٦٨٤ عند تقريبه إلى أقرب ألف؟',
+                options: ['٥٠٠٠', '٤٠٠٠', '٤٦٠٠', '٤٧٠٠'],
+                answer: 0,
+                explain: 'منزلة المئات ٦ (أكبر من ٥) فيقرب ٤٦٨٤ إلى ٥٠٠٠.'
+            },
+            {
+                type: 'mcq',
+                q: 'يركض ناصر حول الملعب بحيث يزيد عدد الدورات دورتين كل يوم (٤ ، ٦ ، ٨ ، ...). كم دورة يركض في اليوم الخامس؟',
+                options: ['١٢ دورة', '١٠ دورات', '١١ دورة', '١٤ دورة'],
+                answer: 0,
+                explain: 'اليوم الرابع ١٠ دورات، واليوم الخامس ١٢ دورة.'
+            },
+            {
+                type: 'mcq',
+                q: 'يستغرق إعداد ٤ وجبات ساعة واحدة. فكم وجبة يمكن إعدادها في ٤ ساعات و ٣٠ دقيقة؟',
+                options: ['١٨ وجبة', '٢٠ وجبة', '١٦ وجبة', '١٧ وجبة'],
+                answer: 0,
+                explain: 'في ٤ ساعات: ٤ × ٤ = ١٦ وجبة، وفي نصف ساعة: وجبتان، المجموع ١٨ وجبة.'
+            },
+            {
+                type: 'mcq',
+                q: 'اشترى خالد ملابس بـ ٩٠ ريالاً، فكم ورقة نقدية من فئة ١٠ ريالات ثمن الملابس؟',
+                options: ['٩ أوراق', '٧ أوراق', '٨ أوراق', '١٠ أوراق'],
+                answer: 0,
+                explain: '٩٠ ÷ ١٠ = ٩ أوراق نقدية.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما العدد التالي في النمط: ١٠ ، ١٢ ، ١٤ ، ١٦ ، ... ؟',
+                options: ['١٨', '١٧', '١٩', '٢٠'],
+                answer: 0,
+                explain: 'النمط يزيد بمقدار ٢: ١٦ + ٢ = ١٨.'
+            },
+            {
+                type: 'mcq',
+                q: 'رسمت هدى ١٠ زهرات الاثنين، ١٣ الثلاثاء، ١٦ الأربعاء. إذا استمرت على هذا النمط، فكم زهرة سترسم الخميس؟',
+                options: ['١٩ زهرة', '١٧ زهرة', '١٨ زهرة', '٢٠ زهرة'],
+                answer: 0,
+                explain: 'النمط يزيد بمقدار ٣: ١٦ + ٣ = ١٩ زهرة.'
+            },
+            // --- سؤال خط الأعداد المصحح وفق النظام العربي ---
+            {
+                type: 'mcq',
+                q: 'في خط الأعداد، العدد الذي يقع على اليمين يكون دائماً:',
+                options: [
+                    'أصغر من العدد الذي على يساره',
+                    'أكبر من العدد الذي على يساره',
+                    'يساوي العدد الذي على يساره',
+                    'نصف العدد الذي على يساره'
+                ],
+                answer: 0,
+                explain: 'في خط الأعداد العربي تزداد الأعداد من اليمين إلى اليسار، لذلك فإن العدد الذي يقع على اليمين يكون دائماً أصغر من العدد الذي على يساره.'
+            },
+            {
+                type: 'mcq',
+                q: 'عند تقريب العدد ٢٣٤١ إلى أقرب ألف، فإنه يصبح:',
+                options: ['٢٠٠٠', '٣٠٠٠', '٢٥٠٠', '٢٣٠٠'],
+                answer: 0,
+                explain: 'منزلة المئات ٣ (أقل من ٥) فيقرب ٢٣٤١ إلى ٢٠٠٠.'
+            },
+            {
+                type: 'mcq',
+                q: 'زرع الطلاب ٥٣ شجرة في اليوم الأول و ٣٨ في الثاني. إذا كان السؤال: «كم شجرة تقريباً زرع الطلاب في اليومين؟»، فما المطلوب؟',
+                options: ['الجواب التقديري', 'الجواب الدقيق', 'معرفة اسم اليوم', 'عدد الطلاب المشاركين'],
+                answer: 0,
+                explain: 'كلمة «تقريباً» تدل على أن المطلوب هو الجواب التقديري.'
+            },
+            {
+                type: 'mcq',
+                q: 'متى أحتاج إلى إعادة التجميع عند جمع عددين؟',
+                options: [
+                    'إذا كان ناتج جمع آحاد العددين أكثر من ٩',
+                    'إذا كان العددان متساويين',
+                    'إذا كان ناتج جمع آحاد العددين أقل من ٥',
+                    'إذا كان أحد العددين مكوناً من رقم واحد'
+                ],
+                answer: 0,
+                explain: 'نعيد التجميع عندما يكون مجموع الآحاد ١٠ فأكثر.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما ناتج جمع ٣٥٥ + ١٥٦؟',
+                options: ['٥١١', '٥٠١', '٤١١', '٥٢١'],
+                answer: 0,
+                explain: '٣٥٥ + ١٥٦ = ٥١١.'
+            },
+            {
+                type: 'mcq',
+                q: 'أراد أحمد التحقق من إجابته في مسألة الطرح ٥٤ - ١٨ = ٣٦، ما العملية التي يجب أن يستخدمها؟',
+                options: ['الجمع', 'الضرب', 'القسمة', 'الطرح مرة أخرى'],
+                answer: 0,
+                explain: 'نتحقق من الطرح بعملية الجمع: ٣٦ + ١٨ = ٥٤.'
+            },
+            {
+                type: 'mcq',
+                q: 'ناتج عملية الضرب ٦ × ٤ هو:',
+                options: ['٢٤', '٤٢', '٤٨', '٣٦'],
+                answer: 0,
+                explain: '٦ × ٤ = ٢٤.'
+            },
+            {
+                type: 'mcq',
+                q: 'الخاصية التي تنص على أن تجميع العوامل لا يغير ناتج الضرب تسمى:',
+                options: ['الخاصية التجميعية', 'الخاصية الإبدالية', 'خاصية العنصر المحايد', 'خاصية الصفر'],
+                answer: 0,
+                explain: 'تجميع العوامل دون تغيير الناتج يسمى الخاصية التجميعية.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما ناتج ٤ × ٩؟',
+                options: ['٣٦', '٣٢', '٢٧', '٤٥'],
+                answer: 0,
+                explain: '٤ × ٩ = ٣٦.'
+            },
+            {
+                type: 'mcq',
+                q: 'ما العدد المناسب في الفراغ: ٣ × ☐ = ٢٧؟',
+                options: ['٩', '٧', '٨', '٦'],
+                answer: 0,
+                explain: '٣ × ٩ = ٢٧.'
+            },
+            {
+                type: 'mcq',
+                q: 'في نمط الضرب للعدد ٩، مجموع الأرقام في ناتج الضرب دائماً يساوي:',
+                options: ['٩', '٨', '١٠', '٧'],
+                answer: 0,
+                explain: 'مثل: ١٨ (١+٨=٩)، ٢٧ (٢+٧=٩)، ٣٦ (٣+٦=٩).'
+            },
+            {
+                type: 'mcq',
+                q: 'ما ناتج الضرب للعملية: ٨ × ٩؟',
+                options: ['٧٢', '٨١', '٦٤', '٦٣'],
+                answer: 0,
+                explain: '٨ × ٩ = ٧٢.'
+            },
+
+            // --- القسم الرابع: صح أو خطأ ---
+            {
+                type: 'tf',
+                q: 'النمط هو سلسلة من الأعداد أو الأشكال التي تتبع قاعدة معينة.',
+                options: ['صح', 'خطأ'],
+                answer: 0,
+                explain: 'صحيح؛ كل نمط يتبع قاعدة منتظمة.'
+            },
+            {
+                type: 'tf',
+                q: 'إذا اختلف عدد المنازل في عددين، فإن العدد الذي عدد منازله أكثر هو العدد الأكبر.',
+                options: ['صح', 'خطأ'],
+                answer: 0,
+                explain: 'صحيح؛ مثلاً ١٠٠٠ أكبر من ٩٩٩.'
+            },
+            {
+                type: 'tf',
+                q: 'الترتيب الصحيح للأعداد ٣٢ ، ٣٩ ، ٦٨ هو ترتيب من الأكبر إلى الأصغر.',
+                options: ['صح', 'خطأ'],
+                answer: 1,
+                explain: 'خطأ؛ هذا الترتيب من الأصغر إلى الأكبر.'
+            },
+            {
+                type: 'tf',
+                q: 'ناتج ضرب ٨ × ٥ يساوي ٤٠.',
+                options: ['صح', 'خطأ'],
+                answer: 0,
+                explain: 'صحيح؛ ٨ × ٥ = ٤٠.'
+            },
+            {
+                type: 'tf',
+                q: 'رقم الآحاد في ناتج العملية ٤ × ٥ هو ٥.',
+                options: ['صح', 'خطأ'],
+                answer: 1,
+                explain: 'خطأ؛ ٤ × ٥ = ٢٠ ورقم الآحاد هو ٠.'
+            },
+
+            // --- القسم الخامس: اختيار من متعدد ---
+            {
+                type: 'mcq',
+                q: 'أوجد ناتج الضرب: ٢ × ١٠',
+                options: ['٢٠', '١٢', '٢٠٠', '٢'],
+                answer: 0,
+                explain: '٢ × ١٠ = ٢٠.'
+            }
+        ];
+
+        // ============================================================
+        // ٤. حالة اللعبة + الخلط العشوائي (Fisher-Yates)
+        // ============================================================
+        let state = {
+            name: '',
+            className: '٣/٢',
+            gender: 'male',
+            currentIndex: 0,
+            score: 0,
+            bonus: 0,
+            answered: false,
+            breakIntervalIds: [],
+            currentBreakType: 1,
+            currentBreakPoints: 0
+        };
+
+        let activeQuestions = [];
+        let lastSignature = '';
+
+        function shuffleArray(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const temp = copy[i];
+                copy[i] = copy[j];
+                copy[j] = temp;
+            }
+            return copy;
+        }
+
+        function prepareShuffledQuestions() {
+            let shuffled = shuffleArray(QUESTIONS);
+            let sig = shuffled.map(function (item) { return item.q; }).join('|');
+            let tries = 0;
+            while (sig === lastSignature && tries < 8) {
+                shuffled = shuffleArray(QUESTIONS);
+                sig = shuffled.map(function (item) { return item.q; }).join('|');
+                tries++;
+            }
+            lastSignature = sig;
+
+            activeQuestions = shuffled.map(function (item) {
+                if (item.type === 'mcq') {
+                    const correctText = item.options[item.answer];
+                    const mixedOpts = shuffleArray(item.options);
+                    return {
+                        type: item.type,
+                        q: item.q,
+                        options: mixedOpts,
+                        answer: mixedOpts.indexOf(correctText),
+                        explain: item.explain
+                    };
+                }
+                return {
+                    type: item.type,
+                    q: item.q,
+                    options: item.options.slice(),
+                    answer: item.answer,
+                    explain: item.explain
+                };
+            });
+        }
+
+        const PRAISE_MALE = ['رائع يا بطل!', 'ممتاز يا بطل!', 'أبدعت يا بطل!', 'همتك عالية يا بطل!'];
+        const PRAISE_FEMALE = ['رائعة يا بطلة!', 'ممتازة يا بطلة!', 'أبدعتِ يا بطلة!', 'همتك عالية يا بطلة!'];
+        const ENCOURAGE_MALE = ['لا بأس يا بطل، تعلم من الخطأ!', 'محاولة جيدة يا بطل، ستصيب في القادم!'];
+        const ENCOURAGE_FEMALE = ['لا بأس يا بطلة، تعلمي من الخطأ!', 'محاولة جيدة يا بطلة، ستصيبين في القادم!'];
+
+        // ============================================================
+        // ٥. التنقل بين الشاشات والإعدادات
+        // ============================================================
+        function showScreen(id) {
+            ['screen-start', 'screen-game', 'screen-break', 'screen-finish'].forEach(function (secId) {
+                document.getElementById(secId).classList.add('hidden');
+            });
+            document.getElementById(id).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function selectClass(cls, btn) {
+            state.className = cls;
+            document.querySelectorAll('.class-btn').forEach(function (b) {
+                b.className = 'class-btn py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-base';
+            });
+            btn.className = 'class-btn py-2.5 rounded-xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-extrabold text-base';
+            playPopSound();
+        }
+
+        function selectGender(g) {
+            state.gender = g;
+            const maleBtn = document.getElementById('gender-male');
+            const femaleBtn = document.getElementById('gender-female');
+            if (g === 'male') {
+                maleBtn.className = 'py-3 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-extrabold text-base flex items-center justify-center gap-2';
+                femaleBtn.className = 'py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-base flex items-center justify-center gap-2';
+            } else {
+                femaleBtn.className = 'py-3 rounded-2xl border-2 border-pink-500 bg-pink-50 text-pink-900 font-extrabold text-base flex items-center justify-center gap-2';
+                maleBtn.className = 'py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-base flex items-center justify-center gap-2';
+            }
+            playPopSound();
+        }
+
+        function startGame() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const errEl = document.getElementById('start-error');
+            if (!nameInput) {
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+            state.name = nameInput;
+            state.currentIndex = 0;
+            state.score = 0;
+            state.bonus = 0;
+            state.answered = false;
+
+            prepareShuffledQuestions();
+            getAudioCtx();
+            playPopSound();
+
+            const greeting = state.gender === 'male' ? 'بالتوفيق يا بطل: ' + state.name : 'بالتوفيق يا بطلة: ' + state.name;
+            document.getElementById('player-greeting').textContent = greeting;
+
+            showScreen('screen-game');
+            renderQuestion();
+        }
+
+        // ============================================================
+        // ٦. عرض الأسئلة ومعالجة الإجابة
+        // ============================================================
+        function updateHud() {
+            const qNum = state.currentIndex + 1;
+            const station = Math.min(6, Math.floor(state.currentIndex / 10) + 1);
+            document.getElementById('station-num').textContent = toArabicDigits(station);
+            document.getElementById('q-counter').textContent = toArabicDigits(qNum);
+            document.getElementById('score-display').textContent = toArabicDigits(state.score);
+            document.getElementById('bonus-display').textContent = toArabicDigits(state.bonus);
+            const pct = (state.currentIndex / activeQuestions.length) * 100;
+            document.getElementById('mountain-progress-bar').style.width = pct + '%';
+        }
+
+        function renderQuestion() {
+            state.answered = false;
+            updateHud();
+
+            const item = activeQuestions[state.currentIndex];
+            document.getElementById('q-badge').textContent = item.type === 'mcq' ? 'اختيار من متعدد' : 'صح أو خطأ';
+            document.getElementById('question-text').textContent = item.q;
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('next-btn-wrap').classList.add('hidden');
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            item.options.forEach(function (optText, idx) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn w-full text-right px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-white font-bold text-base text-slate-800 flex items-center gap-3 shadow-sm';
+                const badge = document.createElement('span');
+                badge.className = 'inline-flex items-center justify-center w-8 h-8 rounded-xl bg-sky-100 text-sky-900 font-black text-sm shrink-0';
+                badge.textContent = item.type === 'mcq' ? ['أ', 'ب', 'ج', 'د'][idx] : (idx === 0 ? '✓' : '✗');
+
+                const label = document.createElement('span');
+                label.textContent = optText;
+
+                btn.appendChild(badge);
+                btn.appendChild(label);
+                btn.onclick = function () {
+                    selectAnswer(idx, btn);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIdx, clickedBtn) {
+            if (state.answered) return;
+            state.answered = true;
+
+            const item = activeQuestions[state.currentIndex];
+            const buttons = document.querySelectorAll('#options-container button');
+            buttons.forEach(function (b) { b.disabled = true; });
+
+            const fbBox = document.getElementById('feedback-box');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbDesc = document.getElementById('feedback-desc');
+
+            const isCorrect = selectedIdx === item.answer;
+            if (isCorrect) {
+                state.score++;
+                clickedBtn.classList.add('correct');
+                playCorrectSound();
+                const list = state.gender === 'male' ? PRAISE_MALE : PRAISE_FEMALE;
+                fbIcon.textContent = '🌟';
+                fbTitle.textContent = list[Math.floor(Math.random() * list.length)];
+                fbTitle.className = 'font-black text-base sm:text-lg mb-1 text-emerald-800';
+                fbBox.className = 'mt-5 rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-300';
+            } else {
+                clickedBtn.classList.add('wrong');
+                buttons[item.answer].classList.add('correct');
+                playWrongSound();
+                const list = state.gender === 'male' ? ENCOURAGE_MALE : ENCOURAGE_FEMALE;
+                fbIcon.textContent = '💡';
+                fbTitle.textContent = list[Math.floor(Math.random() * list.length)];
+                fbTitle.className = 'font-black text-base sm:text-lg mb-1 text-red-800';
+                fbBox.className = 'mt-5 rounded-2xl p-4 border-2 bg-red-50 border-red-200';
+            }
+
+            fbDesc.textContent = item.explain;
+            fbDesc.className = 'text-sm font-bold leading-relaxed ' + (isCorrect ? 'text-emerald-900' : 'text-red-900');
+            fbBox.classList.remove('hidden');
+            document.getElementById('next-btn-wrap').classList.remove('hidden');
+            document.getElementById('score-display').textContent = toArabicDigits(state.score);
+        }
+
+        function nextQuestion() {
+            state.currentIndex++;
+            if (state.currentIndex >= activeQuestions.length) {
+                showFinishScreen();
+            } else if (state.currentIndex % 10 === 0) {
+                openBreakStation(state.currentIndex / 10);
+            } else {
+                renderQuestion();
+            }
+        }
+
+        // ============================================================
+        // ٧. محطات الاستراحة الخمس (بعد كل ١٠ أسئلة)
+        // ============================================================
+        function clearBreakTimers() {
+            state.breakIntervalIds.forEach(function (id) {
+                clearInterval(id);
+            });
+            state.breakIntervalIds = [];
+        }
+
+        function openBreakStation(stationNumber) {
+            clearBreakTimers();
+            state.currentBreakType = stationNumber;
+            state.currentBreakPoints = 0;
+
+            const meta = {
+                1: { title: 'المحطة ١: صيد النجوم الذهبية ⭐', desc: 'سماء ليلية متلألئة! انقر على النجوم الذهبية لجمع +٥ نقاط لكل نجمة خلال ١٢ ثانية.' },
+                2: { title: 'المحطة ٢: فتح صندوق الكنز 🎁', desc: 'اختر أحد صناديق الكنز المتوهجة لتفتح لك مكافأة رائعة من +٢٥ إلى +٥٠ نقطة!' },
+                3: { title: 'المحطة ٣: تحدي تطابق البطاقات 🧠', desc: 'اقلب البطاقات ثلاثية الأبعاد وطابق كل حيوان مع اسمه العربي (أسد، جمل، حصان، قط)!' },
+                4: { title: 'المحطة ٤: صيد السمك الملون 🐟', desc: 'بحيرة زرقاء صافية! اصطد الأسماك الملونة السابحة يميناً ويساراً خلال ١٢ ثانية.' },
+                5: { title: 'المحطة ٥: تجميع قطرات المطر 💧', desc: 'سحابة لطيفة تتحرك في الأعلى! اجمع قطرات المطر الزرقاء اللامعة قبل سقوطها خلال ١٢ ثانية.' }
+            }[stationNumber];
+
+            document.getElementById('break-title').textContent = meta.title;
+            document.getElementById('break-desc').textContent = meta.desc;
+            document.getElementById('break-timer').textContent = toArabicDigits(stationNumber === 2 ? 0 : 12);
+            document.getElementById('break-points').textContent = '٠';
+            document.getElementById('break-result').classList.add('hidden');
+            document.getElementById('break-continue-btn').classList.add('hidden');
+
+            const stage = document.getElementById('break-stage');
+            stage.style.background = '';
+            stage.innerHTML = '<button type="button" onclick="startCurrentBreakGame()" class="btn-primary px-7 py-3.5 rounded-2xl text-white font-black text-lg shadow-lg">ابدأ اللعب الآن!</button>';
+
+            showScreen('screen-break');
+        }
+
+        function spawnFloatScore(stage, xPct, yPx, text, color) {
+            const tag = document.createElement('span');
+            tag.className = 'float-score';
+            tag.textContent = text;
+            tag.style.left = xPct;
+            tag.style.top = yPx;
+            if (color) tag.style.color = color;
+            stage.appendChild(tag);
+            setTimeout(function () {
+                if (tag.parentNode) tag.remove();
+            }, 780);
+        }
+
+        function spawnConfetti(stage) {
+            const colors = ['#f59e0b', '#10b981', '#0ea5e9', '#ec4899', '#a855f7', '#facc15'];
+            for (let i = 0; i < 24; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti-piece';
+                c.style.left = Math.floor(Math.random() * 94 + 3) + '%';
+                c.style.background = colors[i % colors.length];
+                c.style.animationDelay = (Math.random() * 0.4) + 's';
+                stage.appendChild(c);
+                setTimeout(function () {
+                    if (c.parentNode) c.remove();
+                }, 2400);
+            }
+        }
+
+        function finishBreak(msg) {
+            clearBreakTimers();
+            state.bonus += state.currentBreakPoints;
+            playVictoryFanfare();
+            const res = document.getElementById('break-result');
+            res.textContent = msg + ' (المجموع الإضافي: ' + toArabicDigits(state.currentBreakPoints) + ' ⭐)';
+            res.classList.remove('hidden');
+            const cont = document.getElementById('break-continue-btn');
+            cont.classList.remove('hidden');
+            cont.classList.add('inline-flex');
+        }
+
+        function startCurrentBreakGame() {
+            const stage = document.getElementById('break-stage');
+            stage.innerHTML = '';
+            stage.style.background = '';
+            const type = state.currentBreakType;
+
+            if (type === 1) {
+                runStarSkyGame(stage);
+            } else if (type === 2) {
+                runTreasureChest(stage);
+            } else if (type === 3) {
+                runMemoryMatch(stage);
+            } else if (type === 4) {
+                runFishGame(stage);
+            } else if (type === 5) {
+                runRainGame(stage);
+            }
+        }
+
+        // المحطة ١: سماء ليلية متوهجة وصيد النجوم الذهبية (+٥ نقاط)
+        function runStarSkyGame(stage) {
+            stage.style.background = 'linear-gradient(180deg, #0f172a 0%, #1e3a8a 65%, #312e81 100%)';
+            for (let i = 0; i < 14; i++) {
+                const dot = document.createElement('span');
+                dot.className = 'twinkle-dot';
+                dot.style.left = Math.floor(Math.random() * 94 + 3) + '%';
+                dot.style.top = Math.floor(Math.random() * 88 + 6) + '%';
+                dot.style.animationDelay = (Math.random() * 2) + 's';
+                stage.appendChild(dot);
+            }
+
+            let timeLeft = 12;
+            document.getElementById('break-timer').textContent = toArabicDigits(timeLeft);
+
+            const spawnId = setInterval(function () {
+                const el = document.createElement('span');
+                el.className = 'falling-item text-3xl sm:text-4xl';
+                el.textContent = '⭐';
+                el.style.filter = 'drop-shadow(0 0 10px #fde047)';
+                const leftPct = Math.floor(Math.random() * 82 + 6) + '%';
+                el.style.left = leftPct;
+                el.style.top = '0px';
+                el.onclick = function () {
+                    playPopSound();
+                    playTone(987.77, 0.12, 'triangle', 0.03);
+                    state.currentBreakPoints += 5;
+                    document.getElementById('break-points').textContent = toArabicDigits(state.currentBreakPoints);
+                    spawnFloatScore(stage, leftPct, (el.offsetTop || 80) + 'px', '+٥', '#fde047');
+                    el.remove();
+                };
+                stage.appendChild(el);
+                setTimeout(function () {
+                    if (el.parentNode) el.remove();
+                }, 3200);
+            }, 620);
+
+            const timerId = setInterval(function () {
+                timeLeft--;
+                document.getElementById('break-timer').textContent = toArabicDigits(Math.max(0, timeLeft));
+                if (timeLeft <= 0) {
+                    spawnConfetti(stage);
+                    stage.innerHTML = '<div class="text-2xl font-black text-amber-200 drop-shadow">انتهى الوقت! يا لك من صائد نجوم رائع ⭐</div>';
+                    finishBreak('رائع! لقد اصطدت النجوم الذهبية بنجاح');
+                }
+            }, 1000);
+
+            state.breakIntervalIds.push(spawnId, timerId);
+        }
+
+        // المحطة ٥: سحابة متحركة وتجميع قطرات المطر
+        function runRainGame(stage) {
+            stage.style.background = 'linear-gradient(180deg, #e0f2fe 0%, #bae6fd 65%, #7dd3fc 100%)';
+            const cloud = document.createElement('div');
+            cloud.className = 'moving-cloud text-6xl';
+            cloud.textContent = '☁️';
+            stage.appendChild(cloud);
+
+            let timeLeft = 12;
+            document.getElementById('break-timer').textContent = toArabicDigits(timeLeft);
+
+            const spawnId = setInterval(function () {
+                const el = document.createElement('span');
+                el.className = 'falling-item text-3xl sm:text-4xl';
+                el.textContent = '💧';
+                el.style.filter = 'drop-shadow(0 0 8px #0284c7)';
+                const leftPct = Math.floor(Math.random() * 82 + 6) + '%';
+                el.style.left = leftPct;
+                el.style.top = '48px';
+                el.onclick = function () {
+                    playPopSound();
+                    state.currentBreakPoints += 3;
+                    document.getElementById('break-points').textContent = toArabicDigits(state.currentBreakPoints);
+                    spawnFloatScore(stage, leftPct, (el.offsetTop || 100) + 'px', '+٣', '#0369a1');
+                    el.remove();
+                };
+                stage.appendChild(el);
+                setTimeout(function () {
+                    if (el.parentNode) el.remove();
+                }, 3200);
+            }, 600);
+
+            const timerId = setInterval(function () {
+                timeLeft--;
+                document.getElementById('break-timer').textContent = toArabicDigits(Math.max(0, timeLeft));
+                if (timeLeft <= 0) {
+                    spawnConfetti(stage);
+                    stage.innerHTML = '<div class="text-2xl font-black text-sky-900">انتهى الوقت! جمعت قطرات المطر بنجاح 💧</div>';
+                    finishBreak('أحسنت! جمعت قطرات المطر بمهارة');
+                }
+            }, 1000);
+
+            state.breakIntervalIds.push(spawnId, timerId);
+        }
+
+        // المحطة ٤: بحيرة فقاعات وصيد السمك الملون يميناً ويساراً
+        function runFishGame(stage) {
+            stage.style.background = 'linear-gradient(180deg, #38bdf8 0%, #0284c7 55%, #0369a1 100%)';
+            for (let i = 0; i < 10; i++) {
+                const b = document.createElement('div');
+                b.className = 'water-bubble';
+                const sz = Math.floor(Math.random() * 14 + 8);
+                b.style.width = sz + 'px';
+                b.style.height = sz + 'px';
+                b.style.left = Math.floor(Math.random() * 92 + 4) + '%';
+                b.style.animationDelay = (Math.random() * 3) + 's';
+                stage.appendChild(b);
+            }
+
+            let timeLeft = 12;
+            document.getElementById('break-timer').textContent = toArabicDigits(timeLeft);
+            const fishes = ['🐟', '🐠', '🐡'];
+
+            const spawnId = setInterval(function () {
+                const el = document.createElement('span');
+                const goRight = Math.random() > 0.5;
+                el.className = (goRight ? 'swimming-fish-rev' : 'swimming-fish') + ' text-3xl sm:text-4xl';
+                el.textContent = fishes[Math.floor(Math.random() * fishes.length)];
+                el.style.top = Math.floor(Math.random() * 68 + 14) + '%';
+                el.style.left = '0px';
+                el.onclick = function () {
+                    playPopSound();
+                    state.currentBreakPoints += 4;
+                    document.getElementById('break-points').textContent = toArabicDigits(state.currentBreakPoints);
+                    spawnFloatScore(stage, '50%', (el.offsetTop || 100) + 'px', '+٤ 🫧', '#e0f2fe');
+                    el.remove();
+                };
+                stage.appendChild(el);
+                setTimeout(function () {
+                    if (el.parentNode) el.remove();
+                }, 4400);
+            }, 680);
+
+            const timerId = setInterval(function () {
+                timeLeft--;
+                document.getElementById('break-timer').textContent = toArabicDigits(Math.max(0, timeLeft));
+                if (timeLeft <= 0) {
+                    spawnConfetti(stage);
+                    stage.innerHTML = '<div class="text-2xl font-black text-white drop-shadow">انتهى وقت الصيد! 🎣</div>';
+                    finishBreak('رائع! لقد اصطدت الأسماك الملونة بمهارة');
+                }
+            }, 1000);
+
+            state.breakIntervalIds.push(spawnId, timerId);
+        }
+
+        // المحطة ٢: ٣ صناديق كنز تهتز مع مكافآت (+٢٥ إلى +٥٠) وقصاصات احتفالية
+        function runTreasureChest(stage) {
+            stage.style.background = 'linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fed7aa 100%)';
+            const rewards = shuffleArray([25, 35, 50]);
+            const wrap = document.createElement('div');
+            wrap.className = 'grid grid-cols-3 gap-4 p-4 w-full max-w-md z-10';
+            let picked = false;
+
+            const colors = [
+                'from-amber-200 to-yellow-100 border-amber-400',
+                'from-orange-200 to-amber-100 border-orange-400',
+                'from-rose-200 to-amber-100 border-rose-400'
+            ];
+
+            rewards.forEach(function (pts, idx) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'chest-btn p-4 rounded-2xl bg-gradient-to-b ' + colors[idx] + ' border-4 text-5xl shadow-lg flex flex-col items-center justify-center gap-1';
+                btn.innerHTML = '<span>🧰</span><span class="text-xs font-black text-amber-900">صندوق ' + toArabicDigits(idx + 1) + '</span>';
+                btn.onclick = function () {
+                    if (picked) return;
+                    picked = true;
+                    document.querySelectorAll('.chest-btn').forEach(function (b) {
+                        b.style.animation = 'none';
+                    });
+                    btn.innerHTML = '<span>💎</span><span class="text-sm font-black text-emerald-800">+' + toArabicDigits(pts) + '</span>';
+                    btn.classList.add('ring-4', 'ring-amber-400', 'scale-110');
+                    state.currentBreakPoints = pts;
+                    document.getElementById('break-points').textContent = toArabicDigits(pts);
+                    spawnConfetti(stage);
+                    finishBreak('مبروك! فتح لك الكنز عن مكافأة ' + toArabicDigits(pts) + ' نقطة');
+                };
+                wrap.appendChild(btn);
+            });
+            stage.appendChild(wrap);
+        }
+
+        // المحطة ٣: تطابق البطاقات (حيوانات وأسماؤها)
+        function runMemoryMatch(stage) {
+            stage.style.background = 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)';
+            const pairs = [
+                { id: 'lion', content: '🦁', type: 'emoji' },
+                { id: 'lion', content: 'أسد', type: 'text' },
+                { id: 'camel', content: '🐪', type: 'emoji' },
+                { id: 'camel', content: 'جمل', type: 'text' },
+                { id: 'horse', content: '🐴', type: 'emoji' },
+                { id: 'horse', content: 'حصان', type: 'text' },
+                { id: 'cat', content: '🐱', type: 'emoji' },
+                { id: 'cat', content: 'قط', type: 'text' }
+            ];
+            const deck = shuffleArray(pairs);
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-4 gap-2.5 p-3 w-full h-full';
+
+            let firstCard = null;
+            let lock = false;
+            let matchedCount = 0;
+
+            deck.forEach(function (cardData) {
+                const card = document.createElement('div');
+                card.className = 'memory-card w-full h-full';
+                card.innerHTML =
+                    '<div class="memory-inner">' +
+                        '<div class="memory-front">؟</div>' +
+                        '<div class="memory-back ' + (cardData.type === 'emoji' ? 'text-4xl' : 'text-lg sm:text-xl') + '">' + cardData.content + '</div>' +
+                    '</div>';
+
+                card.onclick = function () {
+                    if (lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+                    playPopSound();
+                    card.classList.add('flipped');
+
+                    if (!firstCard) {
+                        firstCard = { el: card, id: cardData.id };
+                    } else {
+                        if (firstCard.id === cardData.id) {
+                            firstCard.el.classList.add('matched');
+                            card.classList.add('matched');
+                            playCorrectSound();
+                            matchedCount++;
+                            state.currentBreakPoints += 10;
+                            document.getElementById('break-points').textContent = toArabicDigits(state.currentBreakPoints);
+                            firstCard = null;
+                            if (matchedCount === 4) {
+                                spawnConfetti(stage);
+                                finishBreak('ذاكرة قوية! طابقت جميع الحيوانات وأسماءها بنجاح');
+                            }
+                        } else {
+                            lock = true;
+                            const prev = firstCard.el;
+                            firstCard = null;
+                            setTimeout(function () {
+                                prev.classList.remove('flipped');
+                                card.classList.remove('flipped');
+                                lock = false;
+                            }, 750);
+                        }
+                    }
+                };
+                grid.appendChild(card);
+            });
+
+            stage.appendChild(grid);
+        }
+
+        function continueFromBreak() {
+            clearBreakTimers();
+            playPopSound();
+            showScreen('screen-game');
+            renderQuestion();
+        }
+
+        // ============================================================
+        // ٨. شاشة الشهادة النهائية وإعادة التحدي
+        // ============================================================
+        function showFinishScreen() {
+            playVictoryFanfare();
+            const isMale = state.gender === 'male';
+            const total = activeQuestions.length;
+            const percent = Math.round((state.score / total) * 100);
+
+            document.getElementById('cert-intro').textContent = isMale
+                ? 'تشهد المعلمة بأن البطل المتميز:'
+                : 'تشهد المعلمة بأن البطلة المتميزة:';
+            document.getElementById('cert-student-name').textContent = state.name;
+            document.getElementById('cert-class').textContent = state.className;
+            document.getElementById('cert-score').textContent = toArabicDigits(state.score);
+            document.getElementById('cert-bonus').textContent = toArabicDigits(state.bonus);
+            document.getElementById('cert-percent').textContent = toArabicDigits(percent);
+
+            document.getElementById('cert-message').textContent = isMale
+                ? 'قد أتم رحلة تسلق القمة بنجاح وإصرار، واستحق هذه الشهادة تقديراً لتفوقه واجتهاده في مادة الرياضيات.'
+                : 'قد أتمت رحلة تسلق القمة بنجاح وإصرار، واستحقت هذه الشهادة تقديراً لتفوقها واجتهادها في مادة الرياضيات.';
+
+            const today = new Date();
+            const dateStr = toArabicDigits(today.getFullYear()) + '/' + toArabicDigits(today.getMonth() + 1) + '/' + toArabicDigits(today.getDate());
+            document.getElementById('cert-date').textContent = dateStr;
+
+            showScreen('screen-finish');
+        }
+
+        function restartGame() {
+            clearBreakTimers();
+            state.currentIndex = 0;
+            state.score = 0;
+            state.bonus = 0;
+            state.answered = false;
+            prepareShuffledQuestions();
+            showScreen('screen-start');
+        }
+    </script>
+</body>
+</html>
